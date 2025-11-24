@@ -75,9 +75,8 @@ export const noCount = asyncHandler(
     const results = await model.findMany(options);
     let hasNextPage = false;
     if (results.length > limit) {
-      // if got an extra result
-      hasNextPage = true; // has a next page of results
-      results.pop(); // remove extra result
+      hasNextPage = true;
+      results.pop();
     }
 
     return {
@@ -119,7 +118,7 @@ export const cursor = asyncHandler(
     }
 
     const results = await model.findMany(options);
-    const lastPostInResults = results.length ? results[limit - 1] : null; // Remember: zero-based index! :)
+    const lastPostInResults = results.length ? results[limit - 1] : null;
     const myCursor = results.length ? lastPostInResults.id : null; 
 
     return {

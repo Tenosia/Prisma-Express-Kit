@@ -4,13 +4,6 @@ import multer, { FileFilterCallback } from 'multer';
 const fileStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, "uploads/images");
-
-    // const ext = file.mimetype.split("/")[0];
-    // if (ext === "image") {
-    //   cb(null, "uploads/images");
-    // } else {
-    //   cb(null, "uploads/files");
-    // }
   },
   filename: function (req, file, cb) {
     const uniqueSuffix = Date.now() + "-" + Math.round(Math.random() * 1e9);
@@ -33,7 +26,7 @@ const fileFilter = (req: Request, file: any, cb: FileFilterCallback) => {
 const upload = multer({
   storage: fileStorage,
   fileFilter: fileFilter,
-  limits: { fileSize: 1000000 * 2 },    // maximum 2 MB 
+  limits: { fileSize: 1000000 * 2 },
 });
 
 export default upload;

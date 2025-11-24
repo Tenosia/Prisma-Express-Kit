@@ -1,17 +1,17 @@
 import "dotenv/config";
-import { PrismaClient } from "@prisma/client"; // { Prisma, PrismaClient }
+import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
 
 export const getAdminByPhone = async (phone: string) => {
   return prisma.admin.findUnique({
-    where: { phone: phone }, // { phone }
+    where: { phone: phone },
   });
 };
 
 export const getOtpByPhone = async (phone: string) => {
   return prisma.otp.findUnique({
-    where: { phone: phone }, // { phone }
+    where: { phone: phone },
   });
 };
 
