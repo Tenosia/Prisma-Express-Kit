@@ -3,8 +3,6 @@ import "dotenv/config";
 import asyncHandler from "express-async-handler";
 
 import { body, validationResult } from "express-validator";
-// import { v4: uuidv4 } from "uuid";
-// import moment from 'moment';
 const moment = require("moment");
 import jwt from "jsonwebtoken";
 import bcrypt from "bcrypt";
@@ -36,11 +34,10 @@ import { getAdminById } from "../services/adminService";
 
 export const register = asyncHandler(async (req, res, next) => {
   const phone = req.body.phone;
-  const admin = await getAdminByPhone(phone);
-  checkPhoneExist(admin);
+    const admin = await getAdminByPhone(phone);
+    checkPhoneExist(admin);
 
-  // OTP processing eg. Sending OTP request to Operator
-  const otpCheck = await getOtpByPhone(phone);
+    const otpCheck = await getOtpByPhone(phone);
   const token = rand() + rand();
   let result;
   let otp = "123456";
@@ -101,7 +98,6 @@ export const register = asyncHandler(async (req, res, next) => {
  */
 
 export const verifyOTP = [
-  // Validate and sanitize fields.
   body("token", "Token must not be empty.").trim().notEmpty().escape(),
   body("phone", "Invalid Phone Number.")
     .trim()
@@ -117,10 +113,8 @@ export const verifyOTP = [
     .escape(),
 
   asyncHandler(async (req, res, next) => {
-    // Extract the validation errors from a request.
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      // There are errors. Render form again with sanitized values/error messages.
       const err: any = new Error("Validation failed!");
       err.status = 400;
       return next(err);
@@ -133,7 +127,6 @@ export const verifyOTP = [
     const otpCheck = await getOtpByPhone(phone);
     checkOtpPhone(otpCheck);
 
-    // Wrong OTP allowed 5 times per day
     const lastRequest = new Date(otpCheck!.updatedAt).toLocaleDateString();
     const isSameDate = lastRequest == new Date().toLocaleDateString();
     checkOtpErrorIfSameDate(isSameDate, otpCheck);
@@ -152,17 +145,14 @@ export const verifyOTP = [
     }
 
     const difference = moment() - moment(otpCheck!.updatedAt);
-    // console.log("Diff", difference);
 
     if (difference > 90000) {
-      // expire at 1 min 30 sec
       const err: any = new Error("OTP is expired.");
       err.status = 403;
       return next(err);
     }
 
     if (otpCheck!.otp !== otp) {
-      // ----- Starting to record wrong times --------
       if (!isSameDate) {
         const otpData = {
           error: 1,
@@ -176,7 +166,6 @@ export const verifyOTP = [
         };
         result = await updateOtp(otpCheck!.id, otpData);
       }
-      // ----- Ending -----------
       const err: any = new Error("OTP is incorrect.");
       err.status = 401;
       return next(err);
@@ -204,7 +193,6 @@ export const verifyOTP = [
  */
 
 export const confirmPassword = [
-  // Validate and sanitize fields.
   body("token", "Token must not be empty.").trim().notEmpty().escape(),
   body("phone", "Invalid Phone Number.")
     .trim()
@@ -220,10 +208,8 @@ export const confirmPassword = [
     .escape(),
 
   asyncHandler(async (req, res, next) => {
-    // Extract the validation errors from a request.
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      // There are errors. Render form again with sanitized values/error messages.
       const err: any = new Error("Validation failed!");
       err.status = 400;
       return next(err);
@@ -258,10 +244,8 @@ export const confirmPassword = [
     }
 
     const difference = moment() - moment(otpCheck!.updatedAt);
-    // console.log("Diff", difference);
 
     if (difference > 300000) {
-      // will expire after 5 min
       const err: any = new Error("Your request is expired. Please try again.");
       err.status = 403;
       return next(err);
@@ -274,7 +258,6 @@ export const confirmPassword = [
     const adminData = { phone: req.body.phone, password: hashPassword, randToken: randToken };
     const newAdmin = await createAdmin(adminData);
 
-    // jwt token
     let payload = { id: newAdmin.id };
     const jwtToken = jwt.sign(payload, process.env.TOKEN_SECRET!, {expiresIn: '1h'});
 
@@ -293,7 +276,6 @@ export const confirmPassword = [
  */
 
 export const login = [
-  // Validate and sanitize fields.
   body("password", "Password must be 8 digits.")
     .trim()
     .notEmpty()
@@ -302,10 +284,8 @@ export const login = [
     .escape(),
 
   asyncHandler(async (req, res, next) => {
-    // Extract the validation errors from a request.
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      // There are errors. Render form again with sanitized values/error messages.
       const err: any = new Error("Validation failed!");
       err.status = 400;
       return next(err);
@@ -316,7 +296,6 @@ export const login = [
     const admin = await getAdminByPhone(phone);
     checkPhoneIfNotExist(admin);
 
-    // Wrong Password allowed 3 times per day
     if (admin!.status === "freeze") {
       const err: any = new Error(
         "Your account is temporarily locked. Please contact us."
@@ -329,7 +308,6 @@ export const login = [
 
     const isEqual = await bcrypt.compare(password, admin!.password);
     if (!isEqual) {
-      // ----- Starting to record wrong times --------
       const lastRequest = new Date(admin!.updatedAt).toLocaleDateString();
       const isSameDate = lastRequest == new Date().toLocaleDateString();
 
@@ -353,7 +331,6 @@ export const login = [
           result = await updateAdmin(admin!.id, adminData);
         }
       }
-      // ----- Ending -----------
       const err: any = new Error("Password is wrong.");
       err.status = 401;
       return next(err);
@@ -386,7 +363,6 @@ export const login = [
 ];
 
 export const refreshToken = [
-  // Validate and sanitize fields.
   body("randomToken", "randomToken must not be empty.")
     .trim()
     .notEmpty()
@@ -394,10 +370,8 @@ export const refreshToken = [
   body("user_id", "User ID must not be empty.").isInt().toInt(),
 
   asyncHandler(async (req, res, next) => {
-    // Extract the validation errors from a request.
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
-      // There are errors. Render form again with sanitized values/error messages.
       const err: any = new Error("Validation failed!");
       err.status = 400;
       return next(err);
@@ -410,7 +384,6 @@ export const refreshToken = [
       throw err;
     }
     const { user_id, randomToken } = req.body;
-    // let user_id = parseInt(req.body.user_id);  // Hey take care, we want only Integer.
 
     const admin = await getAdminById(user_id);  
     checkAdmin(admin);
@@ -435,7 +408,6 @@ export const refreshToken = [
     };
     await updateAdmin(user_id, adminData);
 
-    // jwt token
     let payload = { id: user_id };
     const jwtToken = jwt.sign(payload, process.env.TOKEN_SECRET!, {
       expiresIn: "1h",

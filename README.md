@@ -1,339 +1,341 @@
-# This is Simple Nodejs Express Starter Kit
+# Node.js Express TypeScript REST API
 
-#### Node express + Typescript + Prisma ORM REST api
+A production-ready Node.js REST API starter template built with Express, TypeScript, and Prisma ORM.
 
-You can use it for your project. If it is useful for you,  
-don't forget to give me a **GitHub star**, please.
+## Features
 
-In this node/express template
+- **Express.js** - Fast, unopinionated web framework
+- **TypeScript** - Type-safe JavaScript
+- **Prisma ORM** - Modern database toolkit
+- **JWT Authentication** - Secure token-based authentication
+- **bcrypt** - Password hashing
+- **express-validator** - Request validation
+- **File Upload** - Multer-based file upload support
+- **Authorization** - Role-based access control
+- **Pagination** - Offset-based and cursor-based pagination
+- **Rate Limiting** - API rate limiting
+- **Security** - Helmet, CORS, compression
 
-- Express framework
-- Typescript
-- DB - MySQL or PostgreSQL
-- Prisma ORM
-- REST api
-- JWT auth
-- bcrypt
-- express-validator
-- error handler
-- file uploading
-- Authorization
-- Pagination ( offset-based & cursor-based ) etc.
+## Prerequisites
 
-In order to use it,
+- Node.js (v18 or higher)
+- npm or yarn
+- MySQL or PostgreSQL database
 
-**Create** a .env file and add this.  
-For **MySQL**
+## Installation
 
+1. Clone the repository:
+```bash
+git clone <repository-url>
+cd node-express-prisma-rest
 ```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Create a `.env` file in the root directory:
+
+For **MySQL**:
+```env
 DATABASE_URL="mysql://username:password@localhost:3306/mydb"
-TOKEN_SECRET="something hard to guess"
-
+TOKEN_SECRET="your-secret-key-here"
+PORT=8080
 ```
 
-For **PostgreSQL**
-
-```
+For **PostgreSQL**:
+```env
 DATABASE_URL="postgresql://username:password@localhost:5432/mydb?schema=public"
-TOKEN_SECRET="something hard to guess"
-
+TOKEN_SECRET="your-secret-key-here"
+PORT=8080
 ```
 
-Please note.  
-_TOKEN_SECRET_ should be complex and hard to guess.
+**Important:** Replace `TOKEN_SECRET` with a strong, random secret key for JWT token signing.
 
-If you use file uploading feature in this kit,  
-create nested folders `uploads/images` in the root directory.  
-But making directories is up to you. You can configure in `src/middlewares/uploadFile.js`.  
-For large projects, it is the best solution to use aws S3, DigitalOcean space, etc.,
-instead of using file system.
-
-## Step by Step Installation
-
+4. Run Prisma migrations:
 ```bash
-mkdir lucky
-cd lucky
-git clone https://github.com/Bonekyaw/node-express-prisma-rest.git .
-rm -rf .git
-npm install
-npm run dev
-
+npx prisma migrate dev
 ```
 
-Before you run, make sure you've created .env file and completed required information.
-
-I'm trying best to provide the **latest** version. But some packages may not be latest after some months. If so, you can upgrade manually one after one, or you can upgrade all at once.
-
+5. Generate Prisma Client:
 ```bash
-npm install -g npm-check-updates
-npm outdated
-ncu --upgrade
-npm install
+npx prisma generate
 ```
 
-If you find some codes not working well, please let me know your problems.
+6. Create uploads directory (for file uploads):
+```bash
+mkdir -p uploads/images
+```
 
-### API Endpoints
+## Scripts
 
-List of available routes:
+- `npm run dev` - Start development server with hot reload
+- `npm run build` - Build TypeScript to JavaScript
+- `npm run start` - Start production server
 
-`POST /api/v1/register` - Register  
-`POST /api/v1/verify-otp` - Verify OTP  
-`POST /api/v1/confirm-password` - Confirm password  
-`POST /api/v1/login` - Login  
-`POST /api/v1/refresh-token` - Refresh for expired Token  
-`PUT /api/v1/admins/upload` - Uploading file or files  
-`GET /api/v1/admins` - Get admins' list by pagination
+## API Endpoints
 
-#### Explanation
+### Authentication
 
-**Auth routes**:  
-`POST /api/v1/register` - Register
+#### Register
+```http
+POST /api/v1/register
+Content-Type: application/json
 
-```javascript
-Request
 {
-  "phone": "0977******7"
-}
-
-Response
-{
-    "message": "We are sending OTP to 0977******7.",
-    "phone": "77******7",
-    "token": "3llh4zb6rkygbrah5demt7"
+  "phone": "09771234567"
 }
 ```
 
-`POST /api/v1/verify-otp` - Verify OTP
-
-```javascript
-Request
+**Response:**
+```json
 {
-  "phone": "77******7",
-  "token": "3llh4zb6rkygbrah5demt7",
+  "message": "We are sending OTP to 09771234567.",
+  "phone": "771234567",
+  "token": "random-token-string"
+}
+```
+
+#### Verify OTP
+```http
+POST /api/v1/verify-otp
+Content-Type: application/json
+
+{
+  "phone": "771234567",
+  "token": "random-token-string",
   "otp": "123456"
 }
+```
 
-Response
+**Response:**
+```json
 {
-    "message": "Successfully OTP is verified",
-    "phone": "77******7",
-    "token": "xdyj8leue6ndwqoxc9lzaxl16enm0gkn"
+  "message": "Successfully OTP is verified",
+  "phone": "771234567",
+  "token": "verification-token"
 }
 ```
 
-`POST /api/v1/confirm-password` - Confirm password
+#### Confirm Password
+```http
+POST /api/v1/confirm-password
+Content-Type: application/json
 
-```javascript
-Request
 {
-  "token": "xdyj8leue6ndwqoxc9lzaxl16enm0gkn",
-  "phone": "77******7",
+  "token": "verification-token",
+  "phone": "771234567",
   "password": "12345678"
 }
+```
 
-Response
+**Response:**
+```json
 {
-    "message": "Successfully created an account.",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY2NWIwZDhmNmUwNGJiOGMzNWY0MTlkNiIsImlhdCI6MTcxNzI0MzI4MCwiZXhwIjoxNzE3MjQ2ODgwfQ.dvJT2UsGsC1za3lhcu3b3OrMR8BCIKvSlbiIgoBoLJQ",
-    "user_id": "1",
-    "randomToken": "p1jlepl7t7pqcdgg1sm0crbgbodi67auj"
+  "message": "Successfully created an account.",
+  "token": "jwt-token",
+  "user_id": 1,
+  "randomToken": "random-token"
 }
 ```
 
-`POST /api/v1/login` - Login
+#### Login
+```http
+POST /api/v1/login
+Content-Type: application/json
 
-```javascript
-Request
 {
-    "phone": "0977******7",
-    "password": "12345678"
-}
-
-Response
-{
-    "message": "Successfully Logged In.",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY2NTVlMDI5NzE2ZjljYTU1NTRjYTU4NCIsImlhdCI6MTcxNzQwMjQ1OSwiZXhwIjoxNzE3NDA2MDU5fQ.tZNAwjt4rM3tiZgl1LdwfYScbPqoOnMTtaKOTI1pEXY",
-    "user_id": "1",
-    "randomToken": "25uzndvz1lzu65fpjn9b6suaxj8gm91k"
+  "phone": "09771234567",
+  "password": "12345678"
 }
 ```
 
-**Refresh routes**:  
-`POST /api/v1/refresh-token` - Refresh for expired Token
-
-```javascript
-Request with Authorization Header
+**Response:**
+```json
 {
-    "user_id": "1",
-    "randomToken": "b6x9na0z5abc7wix1t2ojj5hdkk7aosm6"
-}
-
-Response
-{
-    "message": "Successfully sent a new token.",
-    "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6IjY2NTgzODYyNzliMmEzZjEzNDZhYjAwZCIsImlhdCI6MTcxNzA1NzY5NiwiZXhwIjoxNzE3MDYxMjk2fQ.4QyftFaMZE7MT_odGdP8yWsGrclaMstc_867PvTfV88",
-    "user_id": "1",
-    "randomToken": "x3y20n178w8m6fwptxx5pdwqao8ihpsl"
+  "message": "Successfully Logged In.",
+  "token": "jwt-token",
+  "user_id": 1,
+  "randomToken": "random-token"
 }
 ```
 
-**File Upload routes**:  
-`PUT /api/v1/admins/upload` - Uploading file or files
+#### Refresh Token
+```http
+POST /api/v1/refresh-token
+Authorization: Bearer <jwt-token>
+Content-Type: application/json
 
-```javascript
-Request with Authorization Header
-Body form-data Key = avatar
+{
+  "user_id": 1,
+  "randomToken": "random-token"
+}
 ```
 
-**Pagination routes**:  
-`GET /api/v1/admins` - Get admins' list by pagination
-
-```javascript
-Request with Authorization Header
-Params Key = page, limit (OR) cursor, limit
+**Response:**
+```json
+{
+  "message": "Successfully sent a new token.",
+  "token": "new-jwt-token",
+  "user_id": 1,
+  "randomToken": "new-random-token"
+}
 ```
 
-### How to develop your own products using this Starter Kits
+### Admin Routes
 
-When you add other route files, you can also create `routes/v1/api` `routes/v1/web` folders and use prefix for route defination. for example,
+#### Upload Profile Image
+```http
+PUT /api/v1/admins/upload
+Authorization: Bearer <jwt-token>
+Content-Type: multipart/form-data
 
-```javascript
-const adminRoutes = require("./routes/v1/web/admin");
-...
-app.use("/v1/admins", isAuth, authorise(true, "admin"), adminRoutes);
+Form Data:
+- avatar: <file>
 ```
 
-Hey, you see the words: `isAuth` & `authorise` ?  
-Yeah, these are custom middlewares. You can create and use them by yourself. I will show how to use my sample authorization middleware.
-
-Authorization as a middleware
-
-```javascript
-const authorise = require('./middlewares/authorise');
-...
-app.use("/api/v1", isAuth, authorise(true, "admin"), adminRoutes);
-
-router.get('/admins', authorise(true, "admin"), adminController.index);
+**Response:**
+```json
+{
+  "message": "Successfully uploaded the image.",
+  "profile": "uploads/images/filename.jpg"
+}
 ```
 
-Authorization as a function
+#### Get Admins (Pagination)
+```http
+GET /api/v1/admins?page=1&limit=10
+Authorization: Bearer <jwt-token>
+```
 
-```javascript
-const authorise = require("./../utils/authorise");
-...
+**Response:**
+```json
+{
+  "total": 100,
+  "data": [...],
+  "currentPage": 1,
+  "previousPage": null,
+  "nextPage": 2,
+  "lastPage": 10,
+  "countPerPage": 10
+}
+```
+
+## Project Structure
+
+```
+├── prisma/
+│   ├── migrations/     # Database migrations
+│   └── schema.prisma   # Prisma schema
+├── src/
+│   ├── controllers/    # Request handlers
+│   ├── middlewares/    # Express middlewares
+│   ├── routes/         # Route definitions
+│   ├── services/       # Business logic
+│   ├── utils/          # Utility functions
+│   └── index.ts        # Application entry point
+├── uploads/            # Uploaded files (not in git)
+└── dist/               # Compiled JavaScript (not in git)
+```
+
+## Authorization
+
+The project includes a flexible authorization system. You can use it as middleware or as a function:
+
+**As Middleware:**
+```typescript
+import authorise from './middlewares/authorise';
+
+router.get('/admins', isAuth, authorise(false, "user"), adminController.index);
+```
+
+**As Function:**
+```typescript
+import { authorise } from './utils/authorise';
+
 authorise(true, user, "admin");
 ```
 
-`true, "admin"` means the account is allowed only if its role is "admin". `false, "user"` means the account is not allowed if its role is "user".  
-`ture, "admin"` === `false, "user", "supplier"`  
-`false, "user"` === `true, "admin", "supplier"`
+**Parameters:**
+- `true, "admin"` - Only allow if role is "admin"
+- `false, "user"` - Disallow if role is "user"
+- `true, "admin"` === `false, "user", "supplier"`
 
-`true, user, "admin"` In these parameters, user param is an instance model of the database table.
+## Pagination
 
-### Pagination
+The project supports both offset-based and cursor-based pagination.
 
-There are two ways in pagination: **offset-based** and **cursor-based**. You can read more about pros and cons [here](https://www.prisma.io/docs/orm/prisma-client/queries/pagination). But you can use my pagination logic very easily.
-
-For offset-based
-
-```javascript
-const { offset, noCount, cursor } = require("./../utils/paginate");
-...
-const { page, limit } = req.query;
-
-const filters = { status: "active" };
-const order = { createdAt: "desc" };
-const fields = {
-      id: true,
-      name: true,
-      phone: true,
-      role: true,
-      status: true,
-      lastLogin: true,
-      profile: true,
-      createdAt: true,
-    };
+### Offset-based Pagination
+```typescript
+import { offset } from '../utils/paginate';
 
 const admins = await offset(
-      prisma.admin,
-      page,
-      limit,
-      filters,
-      order,
-      fields,
-    );
-res.status(200).json(admins);
-
+  prisma.admin,
+  page,
+  limit,
+  filters,
+  order,
+  fields
+);
 ```
 
-For cursor-based
+### Cursor-based Pagination
+```typescript
+import { cursor } from '../utils/paginate';
 
-```javascript
-const { offset, noCount, cursor } = require("./../utils/paginate");
-...
 const cursors = req.query.cursor ? { id: +req.query.cursor } : null;
-const limit = req.query.limit;
-
-const filters = { status: "active" };
-const order = { createdAt: "desc" };
-const fields = {
-      id: true,
-      name: true,
-      phone: true,
-      role: true,
-      status: true,
-      lastLogin: true,
-      profile: true,
-      createdAt: true,
-    };
-
 const admins = await cursor(
-      prisma.admin,
-      cursors,
-      limit,
-      filters,
-      order,
-      fields
-    );
-res.status(200).json(admins);
-
+  prisma.admin,
+  cursors,
+  limit,
+  filters,
+  order,
+  fields
+);
 ```
 
-I promise new features will come in the future if I have much time.
+## File Upload
 
-If you have something hard to solve,
-DM  
-<phonenai2014@gmail.com>  
-<https://www.facebook.com/phonenyo1986/>  
-<https://www.linkedin.com/in/phone-nyo-704596135>
+File uploads are configured to accept images (PNG, JPG, JPEG) with a maximum size of 2MB. Files are stored in the `uploads/images` directory.
 
-#### Find more other Starter kits of mine ?
+For production, consider using cloud storage services like AWS S3 or DigitalOcean Spaces instead of the local file system.
 
-`Nest JS for REST Api`
+## Security Features
 
-[Nest JS + Prisma ORM - REST api](https://github.com/Bonekyaw/nest-prisma-sql-rest)
+- **Helmet** - Sets various HTTP headers for security
+- **CORS** - Cross-Origin Resource Sharing configuration
+- **Rate Limiting** - Prevents API abuse
+- **JWT Authentication** - Secure token-based auth
+- **bcrypt** - Password hashing
+- **Input Validation** - Request validation with express-validator
 
-`Nest JS for Graphql Api`
+## Development
 
-[Nest JS + Prisma ORM - Graphql api](https://github.com/Bonekyaw/nest-prisma-graphql)
+1. Start the development server:
+```bash
+npm run dev
+```
 
-`Node Express JS For REST Api`
+2. The server will run on `http://localhost:8080` (or the port specified in `.env`)
 
-[Express + Prisma ORM + mongodb - rest api](https://github.com/Bonekyaw/node-express-prisma-mongodb)  
- [Express + Prisma ORM + SQL - rest api](https://github.com/Bonekyaw/node-express-prisma-rest) - Now you are here  
- [Express + mongodb - rest api](https://github.com/Bonekyaw/node-express-mongodb-rest)  
- [Express + mongoose ODM - rest api](https://github.com/Bonekyaw/node-express-nosql-rest)  
- [Express + sequelize ORM - rest api](https://github.com/Bonekyaw/node-express-sql-rest)
+3. For database management, use Prisma Studio:
+```bash
+npx prisma studio
+```
 
-`Node Express JS For Graphql Api`
+## Production
 
-[Apollo server + Prisma ORM + SDL modulerized - graphql api](https://github.com/Bonekyaw/apollo-graphql-prisma)  
- [Express + Prisma ORM + graphql js SDL modulerized - graphql api](https://github.com/Bonekyaw/node-express-graphql-prisma)  
- [Express + Apollo server + mongoose - graphql api](https://github.com/Bonekyaw/node-express-apollo-nosql)  
- [Express + graphql js + mongoose - graphql api](https://github.com/Bonekyaw/node-express-nosql-graphql)  
- [Express + graphql js + sequelize ORM - graphql api](https://github.com/Bonekyaw/node-express-sql-graphql)
+1. Build the project:
+```bash
+npm run build
+```
 
-`Mobile App Development`
+2. Start the production server:
+```bash
+npm start
+```
 
-[React Native Expo](https://github.com/Bonekyaw/react-native-expo)
+## License
+
+ISC

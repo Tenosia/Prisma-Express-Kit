@@ -1,5 +1,4 @@
 export const checkPhoneExist = (admin: any) => {
-  // // This is not middleware
   if (admin) {
     const err: any = new Error("This phone number has already registered!.");
     err.status = 409;
